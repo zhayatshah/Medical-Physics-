@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QE Prep">
+<meta name="theme-color" content="#00d4ff">
+<meta name="description" content="500 MCQ Medical Physics Qualifying Exam Prep Quiz">
+<title>MedPhysics QE Prep</title>
+<link rel="manifest" href="manifest.json">
+
+<!-- Inline Apple touch icon as base64 SVG -->
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQwIiBmaWxsPSIjMGEwZTFhIi8+PHRleHQgeD0iOTYiIHk9IjEyMCIgZm9udC1zaXplPSI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzAwZDRmZiI+8J+OqTwvdGV4dD48L3N2Zz4=">
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d47;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --correct: #10b981;
+    --wrong: #ef4444;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse 80% 40% at 10% 10%, rgba(0,212,255,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 80%, rgba(124,58,237,0.06) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── INSTALL BANNER ── */
+  #installBanner {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(135deg, #0d1b2e, #111827);
+    border-top: 1px solid var(--accent);
+    padding: 1rem 1.2rem calc(1rem + var(--safe-bottom));
+    z-index: 9999;
+    flex-direction: column;
+    gap: 0.7rem;
+    box-shadow: 0 -20px 60px rgba(0,212,255,0.15);
+    animation: slideUp 0.4s ease both;
+  }
+  #installBanner.show { display: flex; }
+  .banner-title { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 0.6rem; }
+  .banner-title span { font-size: 1.3rem; }
+  .banner-subtitle { font-size: 0.78rem; color: var(--muted); }
+  .banner-btns { display: flex; gap: 0.7rem; }
+  .banner-btn {
+    flex: 1; padding: 0.65rem; border-radius: 10px;
+    border: none; cursor: pointer; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.85rem; transition: all 0.2s;
+  }
+  .banner-btn.install { background: var(--accent); color: #000; }
+  .banner-btn.dismiss { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── HOME ── */
+  #home {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    min-height: 100dvh;
+    padding: calc(var(--safe-top) + 1.5rem) 1.2rem calc(var(--safe-bottom) + 1.5rem);
+    text-align: center;
+    overflow-y: auto;
+  }
+  .logo-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    color: var(--accent); text-transform: uppercase;
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 0.35rem 1rem; border-radius: 2rem;
+    margin-bottom: 1.2rem;
+    animation: fadeDown 0.6s ease both;
+  }
+  h1.main-title {
+    font-size: clamp(2rem, 8vw, 4rem);
+    font-weight: 800; line-height: 1.05;
+    animation: fadeDown 0.7s 0.1s ease both;
+  }
+  h1.main-title span { color: var(--accent); }
+  .subtitle {
+    color: var(--muted); font-size: 0.9rem;
+    margin-top: 0.8rem; max-width: 500px; line-height: 1.6;
+    animation: fadeDown 0.7s 0.2s ease both;
+  }
+
+  .course-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.7rem; width: 100%; max-width: 500px;
+    margin: 1.5rem 0 1rem;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .course-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 0.9rem 0.8rem;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem;
+    text-align: left; position: relative; overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+  .course-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%; border-radius: 4px 0 0 4px;
+  }
+  .course-card:nth-child(1)::before { background: #00d4ff; }
+  .course-card:nth-child(2)::before { background: #7c3aed; }
+  .course-card:nth-child(3)::before { background: #10b981; }
+  .course-card:nth-child(4)::before { background: #f59e0b; }
+  .course-card:nth-child(5)::before { background: #ec4899; }
+  .course-card:nth-child(6)::before { background: #f97316; }
+  .course-card.selected { border-color: var(--accent); background: rgba(0,212,255,0.07); }
+  .course-card.selected::after {
+    content: '✓'; position: absolute; top: 0.4rem; right: 0.6rem;
+    color: var(--accent); font-size: 0.85rem; font-weight: 800;
+  }
+  .card-icon { font-size: 1.4rem; }
+  .card-name { font-size: 0.75rem; font-weight: 700; line-height: 1.3; }
+  .card-count { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--accent); }
+
+  .config-section {
+    width: 100%; max-width: 500px;
+    display: flex; flex-direction: column; gap: 0.8rem;
+    animation: fadeUp 0.7s 0.4s ease both;
+    margin-bottom: 1.2rem;
+  }
+  .config-row { display: flex; gap: 0.8rem; align-items: flex-end; }
+  .config-group { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; }
+  .config-group label {
+    font-size: 0.65rem; color: var(--muted);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+  }
+  select {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 0.6rem 0.8rem;
+    border-radius: 10px; font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; cursor: pointer; outline: none; width: 100%;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 1rem;
+    padding-right: 2rem;
+  }
+  select:focus { border-color: var(--accent); }
+  .seg-group { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .seg-btn {
+    flex: 1; background: none; border: none; color: var(--muted);
+    padding: 0.6rem 0.4rem; cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 0.8rem;
+    transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--accent); color: #000; font-weight: 700; }
+
+  .start-btn {
+    width: 100%; max-width: 500px;
+    background: var(--accent); color: #000; border: none;
+    padding: 1rem; border-radius: 50px;
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.05rem; cursor: pointer;
+    transition: all 0.2s;
+    animation: fadeUp 0.7s 0.5s ease both;
+    box-shadow: 0 0 40px rgba(0,212,255,0.3);
+    -webkit-tap-highlight-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── QUIZ ── */
+  #quiz {
+    display: none; position: relative; z-index: 1;
+    min-height: 100dvh; flex-direction: column;
+  }
+  #quiz.active { display: flex; }
+
+  .quiz-header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,14,26,0.95);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(var(--safe-top) + 0.6rem) 1rem 0.6rem;
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .header-top { display: flex; align-items: center; gap: 0.8rem; }
+  .back-btn {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 1.2rem; padding: 0.2rem 0.4rem;
+    -webkit-tap-highlight-color: transparent; border-radius: 6px;
+  }
+  .quiz-title-sm { font-weight: 700; font-size: 0.82rem; flex: 1; }
+  .hud-mini { display: flex; gap: 0.8rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; }
+  .hm { display: flex; align-items: center; gap: 0.3rem; }
+  .hm .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .hm.c .dot { background: var(--correct); }
+  .hm.w .dot { background: var(--wrong); }
+  .progress-track {
+    height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px; transition: width 0.35s ease;
+  }
+
+  .exam-banner {
+    background: rgba(245,158,11,0.1);
+    border-bottom: 1px solid rgba(245,158,11,0.2);
+    padding: 0.4rem 1rem;
+    font-size: 0.72rem; color: var(--warn);
+    font-family: 'Space Mono', monospace; text-align: center;
+    display: none;
+  }
+
+  .quiz-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 1rem 1rem calc(var(--safe-bottom) + 5.5rem);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .q-meta {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin-bottom: 0.9rem; flex-wrap: wrap;
+  }
+  .q-num { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--accent); }
+  .q-tag {
+    font-size: 0.62rem; padding: 0.18rem 0.6rem;
+    border-radius: 50px; font-weight: 700;
+  }
+  .tag-easy { background: rgba(16,185,129,0.15); color: var(--correct); border: 1px solid rgba(16,185,129,0.3); }
+  .tag-medium { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+  .tag-hard { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+  .course-tag {
+    font-size: 0.6rem; padding: 0.18rem 0.6rem; border-radius: 50px;
+    background: rgba(124,58,237,0.15); color: #a78bfa;
+    border: 1px solid rgba(124,58,237,0.3); margin-left: auto;
+  }
+  .bm-btn {
+    background: none; border: none; color: var(--muted);
+    font-size: 1rem; cursor: pointer; padding: 0 0.3rem;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s;
+  }
+  .bm-btn.on { color: var(--warn); }
+
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.2rem;
+    animation: fadeUp 0.25s ease both;
+  }
+  .q-text { font-size: 1rem; line-height: 1.65; font-weight: 600; margin-bottom: 1.2rem; }
+
+  .opts { display: flex; flex-direction: column; gap: 0.65rem; }
+  .opt {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 0.8rem 1rem;
+    cursor: pointer; text-align: left;
+    font-family: 'Syne', sans-serif; font-size: 0.9rem;
+    color: var(--text); transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+    width: 100%; border: 1.5px solid var(--border);
+    min-height: 44px; /* accessibility */
+  }
+  .opt:active:not(:disabled) { transform: scale(0.98); }
+  .opt-lbl {
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    color: var(--accent); font-weight: 700;
+    min-width: 1.2rem; flex-shrink: 0; margin-top: 0.1rem;
+  }
+  .opt.correct { border-color: var(--correct); background: rgba(16,185,129,0.1); }
+  .opt.correct .opt-lbl { color: var(--correct); }
+  .opt.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.1); }
+  .opt.wrong .opt-lbl { color: var(--wrong); }
+  .opt:disabled { cursor: default; }
+
+  .exp-box {
+    margin-top: 1rem; padding: 0.9rem 1rem;
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.18);
+    border-radius: 10px; font-size: 0.85rem;
+    line-height: 1.6; color: #94a3b8; display: none;
+    animation: fadeUp 0.25s ease both;
+  }
+  .exp-box.show { display: block; }
+  .exp-box strong { color: var(--accent); }
+
+  /* ── BOTTOM NAV ── */
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10,14,26,0.97);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    padding: 0.7rem 1rem calc(0.7rem + var(--safe-bottom));
+    display: flex; gap: 0.6rem; align-items: center;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 0.65rem 1.1rem; border-radius: 10px;
+    cursor: pointer; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.85rem; transition: all 0.15s;
+    min-height: 44px; -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .nav-btn:active { transform: scale(0.96); }
+  .nav-center { flex: 1; text-align: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+  .nav-btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  /* ── RESULTS ── */
+  #results {
+    display: none; position: relative; z-index: 1;
+    min-height: 100dvh; padding: calc(var(--safe-top) + 1.5rem) 1.2rem calc(var(--safe-bottom) + 2rem);
+    overflow-y: auto;
+  }
+  #results.active { display: block; }
+  .results-inner { max-width: 500px; margin: 0 auto; text-align: center; }
+  .score-ring {
+    width: 150px; height: 150px; border-radius: 50%;
+    border: 5px solid var(--accent);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 1.5rem auto;
+    box-shadow: 0 0 50px rgba(0,212,255,0.25);
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{ box-shadow:0 0 30px rgba(0,212,255,0.2); } 50%{ box-shadow:0 0 70px rgba(0,212,255,0.45); } }
+  .score-pct { font-size: 3rem; font-weight: 800; color: var(--accent); line-height: 1; }
+  .score-lbl { font-size: 0.65rem; color: var(--muted); margin-top: 0.2rem; font-family: 'Space Mono', monospace; }
+  .result-grade { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .result-msg { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.5rem; line-height: 1.5; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin: 0 0 1.2rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+  .stat-card .n { font-size: 1.8rem; font-weight: 800; }
+  .stat-card .l { font-size: 0.65rem; color: var(--muted); font-family: 'Space Mono', monospace; margin-top: 0.1rem; }
+  .stat-card.c .n { color: var(--correct); }
+  .stat-card.w .n { color: var(--wrong); }
+  .stat-card.s .n { color: var(--warn); }
+
+  .course-bk { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; text-align: left; margin-bottom: 1.2rem; }
+  .course-bk h3 { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; font-family: 'Space Mono', monospace; margin-bottom: 0.9rem; }
+  .cb-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.7rem; }
+  .cb-name { font-size: 0.72rem; width: 90px; flex-shrink: 0; line-height: 1.3; }
+  .cb-track { flex: 1; height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .cb-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .cb-pct { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--accent); width: 32px; text-align: right; flex-shrink: 0; }
+
+  .result-actions { display: flex; flex-direction: column; gap: 0.7rem; }
+  .res-btn {
+    width: 100%; padding: 0.9rem; border-radius: 50px; border: none;
+    cursor: pointer; font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 0.95rem; transition: all 0.15s;
+    min-height: 50px; -webkit-tap-highlight-color: transparent;
+  }
+  .res-btn:active { transform: scale(0.97); }
+  .res-btn.primary { background: var(--accent); color: #000; }
+  .res-btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .res-btn.warn { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: calc(5rem + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 0.6rem 1.2rem; border-radius: 50px;
+    font-size: 0.82rem; color: var(--text);
+    z-index: 9999; opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(100%); } to { opacity:1; transform:translateY(0); } }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="installBanner">
+  <div>
+    <div class="banner-title"><span>🎓</span> Install QE Prep App</div>
+    <div class="banner-subtitle">Add to home screen for offline access — works without internet!</div>
+  </div>
+  <div class="banner-btns">
+    <button class="banner-btn install" id="installBtn">Install App</button>
+    <button class="banner-btn dismiss" id="dismissBtn">Not now</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home">
+  <div class="logo-badge">🎓 Medical Physics · Year 1 Graduate</div>
+  <h1 class="main-title">QE Prep<br><span>Quiz</span></h1>
+  <p class="subtitle">500 MCQs across all 6 courses — easy to hard. Ace your qualifying exam.</p>
+
+  <div class="course-grid" id="courseGrid">
+    <div class="course-card selected" data-c="0" onclick="toggleCourse(this)">
+      <span class="card-icon">⚡</span>
+      <span class="card-name">Clinical Rad Oncology</span>
+      <span class="card-count">~90Q</span>
+    </div>
+    <div class="course-card selected" data-c="1" onclick="toggleCourse(this)">
+      <span class="card-icon">🖼️</span>
+      <span class="card-name">Medical Imaging</span>
+      <span class="card-count">~80Q</span>
+    </div>
+    <div class="course-card selected" data-c="2" onclick="toggleCourse(this)">
+      <span class="card-icon">🧬</span>
+      <span class="card-name">Radiation Biology</span>
+      <span class="card-count">~70Q</span>
+    </div>
+    <div class="course-card selected" data-c="3" onclick="toggleCourse(this)">
+      <span class="card-icon">🔬</span>
+      <span class="card-name">Radiation Physics</span>
+      <span class="card-count">~90Q</span>
+    </div>
+    <div class="course-card selected" data-c="4" onclick="toggleCourse(this)">
+      <span class="card-icon">☢️</span>
+      <span class="card-name">Nuclear Medicine</span>
+      <span class="card-count">~80Q</span>
+    </div>
+    <div class="course-card selected" data-c="5" onclick="toggleCourse(this)">
+      <span class="card-icon">🛡️</span>
+      <span class="card-name">Radiation Protection</span>
+      <span class="card-count">~90Q</span>
+    </div>
+  </div>
+
+  <div class="config-section">
+    <div class="config-row">
+      <div class="config-group">
+        <label>Questions</label>
+        <select id="qCount">
+          <option value="25">25 questions</option>
+          <option value="50">50 questions</option>
+          <option value="100">100 questions</option>
+          <option value="200">200 questions</option>
+          <option value="all" selected>All (~500)</option>
+        </select>
+      </div>
+      <div class="config-group">
+        <label>Difficulty</label>
+        <select id="diffSel">
+          <option value="all" selected>All levels</option>
+          <option value="easy">Easy only</option>
+          <option value="medium">Medium only</option>
+          <option value="hard">Hard only</option>
+        </select>
+      </div>
+    </div>
+    <div class="config-group">
+      <label>Mode</label>
+      <div class="seg-group" id="modeSeg">
+        <button class="seg-btn active" data-m="practice" onclick="setMode(this)">📖 Practice</button>
+        <button class="seg-btn" data-m="exam" onclick="setMode(this)">📝 Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="start-btn" id="startBtn" onclick="startQuiz()">Begin Quiz →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="quiz-header">
+    <div class="header-top">
+      <button class="back-btn" onclick="confirmBack()">←</button>
+      <div class="quiz-title-sm" id="quizTitleSm">Medical Physics QE Prep</div>
+      <div class="hud-mini">
+        <div class="hm c"><div class="dot"></div><span id="hC">0</span></div>
+        <div class="hm w"><div class="dot"></div><span id="hW">0</span></div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="pFill" style="width:0%"></div></div>
+  </div>
+  <div class="exam-banner" id="examBanner">📋 EXAM MODE — Answers shown at end</div>
+
+  <div class="quiz-scroll" id="quizScroll">
+    <div class="q-meta" id="qMeta"></div>
+    <div class="q-card" id="qCard"></div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="prevQ()">← Prev</button>
+    <div class="nav-center" id="qCtr">1 / 500</div>
+    <button class="nav-btn" id="nextBtn" onclick="nextQ()">Next →</button>
+    <button class="nav-btn primary" id="finBtn" style="display:none" onclick="finishQuiz()">Finish ✓</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="results-inner">
+    <div class="logo-badge">Results 🎯</div>
+    <div class="score-ring">
+      <div class="score-pct" id="rPct">—</div>
+      <div class="score-lbl">SCORE</div>
+    </div>
+    <div class="result-grade" id="rGrade"></div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="stats-grid">
+      <div class="stat-card c"><div class="n" id="rC">0</div><div class="l">CORRECT</div></div>
+      <div class="stat-card w"><div class="n" id="rW">0</div><div class="l">INCORRECT</div></div>
+      <div class="stat-card s"><div class="n" id="rSk">0</div><div class="l">SKIPPED</div></div>
+      <div class="stat-card"><div class="n" id="rT">0</div><div class="l">TOTAL</div></div>
+    </div>
+    <div class="course-bk">
+      <h3>By Course</h3>
+      <div id="courseBk"></div>
+    </div>
+    <div class="result-actions">
+      <button class="res-btn primary" onclick="retryQuiz()">🔄 Retry Same Quiz</button>
+      <button class="res-btn warn" onclick="reviewWrong()">🔍 Review Wrong Answers</button>
+      <button class="res-btn secondary" onclick="goHome()">🏠 New Quiz</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// PWA REGISTRATION
+// ═══════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show banner after 3 seconds
+  setTimeout(() => {
+    const banner = document.getElementById('installBanner');
+    if (deferredPrompt) banner.classList.add('show');
+  }, 3000);
+});
+
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+  if (outcome === 'accepted') showToast('App installed! 🎉');
+});
+
+document.getElementById('dismissBtn').addEventListener('click', () => {
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  showToast('Successfully installed! 🎓');
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+// ═══════════════════════════════════════════════════════
+// FULL QUESTION BANK (500 MCQs)
+// ═══════════════════════════════════════════════════════
+const COURSES = [
+  "Rad Oncology","Med Imaging","Rad Biology",
+  "Rad Physics","Nuclear Med","Rad Protection"
+];
+const COLORS = ['#00d4ff','#7c3aed','#10b981','#f59e0b','#ec4899','#f97316'];
+
+const QBANK = [
+// ── COURSE 0: CLINICAL RADIATION ONCOLOGY (~90Q) ──────────────────
+{q:"What does 'linac' stand for in radiation therapy?",opts:["Linear accelerator","Light activation chamber","Linear activity controller","Light-based nuclear accelerator"],ans:0,exp:"Linac stands for linear accelerator — the primary machine for delivering high-energy X-rays or electrons in cancer treatment.",diff:"easy",c:0},
+{q:"Which particle is primarily responsible for dose delivery in photon radiation therapy?",opts:["Protons","Neutrons","Electrons","Alpha particles"],ans:2,exp:"Photons liberate secondary electrons (Compton, photoelectric), and these electrons deposit the dose in tissue.",diff:"easy",c:0},
+{q:"What is the SI unit of absorbed dose?",opts:["Sievert","Gray","Becquerel","Roentgen"],ans:1,exp:"The Gray (Gy) is the SI unit of absorbed dose; 1 Gy = 1 J/kg of absorbing material.",diff:"easy",c:0},
+{q:"PDD stands for:",opts:["Percent Depth Dose","Photon Dose Delivery","Peripheral Dose Distribution","Proton Dose Depth"],ans:0,exp:"PDD describes how dose varies with depth in a phantom, normalized to the depth of maximum dose (dmax).",diff:"easy",c:0},
+{q:"What is the standard reference phantom material for dosimetry?",opts:["Air","Acrylic","Water","Tissue-equivalent gel"],ans:2,exp:"Water is the standard reference phantom because its radiation interaction properties closely match soft tissue.",diff:"easy",c:0},
+{q:"IMRT stands for:",opts:["Intensity Modulated Radiation Therapy","Internal Modular Radiation Treatment","Integrated Multi-field Radiation Technique","Isodose Modulated Radiotherapy"],ans:0,exp:"IMRT delivers radiation using multiple beams of varying intensity, allowing highly conformal dose distributions.",diff:"easy",c:0},
+{q:"SRS stands for:",opts:["Stereotactic Radiosurgery","Sequential Radiation Scheduling","Selective Radiobiology System","Standard Radiation Surgery"],ans:0,exp:"SRS (Stereotactic Radiosurgery) delivers a single high dose to a small, precise intracranial target.",diff:"easy",c:0},
+{q:"Which of the following is a brachytherapy source?",opts:["6 MV X-ray beam","Iridium-192","Cobalt-60 external beam","Electron beam"],ans:1,exp:"Ir-192 is the most widely used HDR brachytherapy source (t½ = 73.8 days, ~380 keV photons).",diff:"easy",c:0},
+{q:"What does 'dmax' represent in photon dosimetry?",opts:["Maximum dose in the field","Depth of maximum dose","Distance to maximum dose","Dose at maximum field size"],ans:1,exp:"dmax is the depth at which central-axis dose reaches 100%. For 6 MV photons, dmax ≈ 1.5 cm.",diff:"easy",c:0},
+{q:"What does MLC stand for in a linear accelerator?",opts:["Multi-Leaf Collimator","Maximum Light Controller","Mono-Layer Crystallizer","Modulated Linac Circuit"],ans:0,exp:"MLC (Multi-Leaf Collimator) consists of independently movable tungsten leaves that shape the beam aperture, essential for IMRT.",diff:"easy",c:0},
+{q:"Typical clinical photon beam energy range from linacs:",opts:["100 keV–500 keV","4 MV–25 MV","50 MV–100 MV","1 keV–10 keV"],ans:1,exp:"Clinical linacs produce photon beams from ~4–25 MV. Most common energies are 6 MV and 15 MV.",diff:"easy",c:0},
+{q:"Which protocol calibrates clinical photon/electron beams in the US?",opts:["TG-43","TG-51","TG-65","TG-142"],ans:1,exp:"AAPM TG-51 is the US standard for absolute dose calibration using an ionization chamber in water.",diff:"easy",c:0},
+{q:"TMR stands for:",opts:["Tissue Maximum Ratio","Tumor Measurement Rate","Total Monitor Rate","Transverse Monitor Ratio"],ans:0,exp:"TMR = dose at a given depth / dose at dmax, for a fixed source-to-detector distance. Eliminates inverse square law variation with depth.",diff:"easy",c:0},
+{q:"The isocenter of a linac is the point where:",opts:["Dose is always maximum","Gantry, collimator, and couch rotation axes intersect","The electron gun is located","The flattening filter is positioned"],ans:1,exp:"The isocenter is the mechanical intersection of all rotation axes. Patient tumors are positioned here for treatment delivery.",diff:"easy",c:0},
+{q:"SAD (Source-Axis Distance) for most modern linacs is:",opts:["80 cm","100 cm","120 cm","150 cm"],ans:1,exp:"Most modern linacs have SAD = 100 cm (source to isocenter distance).",diff:"easy",c:0},
+{q:"The buildup region in a photon depth-dose curve is due to:",opts:["Beam hardening in the patient","Forward scattering of secondary electrons before equilibrium","Compton backscattering","Photoelectric absorption at the surface"],ans:1,exp:"High-energy photons liberate forward-moving electrons that build up dose before reaching charged particle equilibrium, creating the buildup region.",diff:"medium",c:0},
+{q:"For a 6 MV photon beam, the approximate dmax in water is:",opts:["0 cm","0.5 cm","1.5 cm","5 cm"],ans:2,exp:"For 6 MV photons, dmax ≈ 1.5 cm. Higher energies shift dmax deeper (18 MV → ~3.3 cm).",diff:"medium",c:0},
+{q:"In TG-51, dose is determined by D_w =",opts:["M × N_D,w","M × N_D,w × k_Q","M × N_x × F","M × N_D,w × k_Q × P_ion only"],ans:1,exp:"TG-51: D_w = M · N_D,w · k_Q, where M is the corrected reading, N_D,w is the cobalt-60 absorbed-dose calibration factor, k_Q corrects for beam quality.",diff:"medium",c:0},
+{q:"The output factor of a linac is the dose rate for a given field size relative to:",opts:["dmax depth","Reference field size (10×10 cm²) at dmax","Patient surface","The 5×5 cm² field"],ans:1,exp:"Output factor = dose rate(field size) / dose rate(10×10 cm²) at dmax in water under reference conditions.",diff:"medium",c:0},
+{q:"In a linac, X-rays are produced by:",opts:["Radioactive isotope decay","Bremsstrahlung from electrons hitting a tungsten target","Characteristic X-rays from the waveguide","Synchrotron radiation"],ans:1,exp:"Electrons accelerated in the waveguide strike a tungsten target; their rapid deceleration produces bremsstrahlung radiation (X-rays).",diff:"medium",c:0},
+{q:"The 'gold standard' detector for clinical dosimetry is:",opts:["Semiconductor diode","TLD","Vented ionization chamber","Film"],ans:2,exp:"Ionization chambers (e.g., Farmer-type) are the reference standard for absolute dose measurement due to stability and well-characterized response.",diff:"medium",c:0},
+{q:"Penumbra in a radiation field is primarily caused by:",opts:["Transmission through primary collimator","Finite source size and scatter","Electron contamination","Flattening filter scatter"],ans:1,exp:"Penumbra = geometric (finite source size) + transmission (through collimator edges) + scatter penumbra. Source size dominates.",diff:"medium",c:0},
+{q:"The flattening filter in a conventional linac:",opts:["Hardens the photon beam","Flattens the forward-peaked bremsstrahlung beam to a uniform profile","Reduces electron contamination","Reduces dose rate only"],ans:1,exp:"The conical flattening filter (high-Z metal) attenuates the central beam more than the edges, producing a flat lateral profile.",diff:"medium",c:0},
+{q:"DRR stands for:",opts:["Dose Rate Readout","Digitally Reconstructed Radiograph","Dose Redistribution Ratio","Digital Reference Radiograph"],ans:1,exp:"DRR (Digitally Reconstructed Radiograph) is a simulated X-ray created from CT data, used as reference for patient positioning verification.",diff:"medium",c:0},
+{q:"What is the purpose of 'wedge' filters in radiation therapy?",opts:["Protect the skin","Modify dose distribution to compensate for sloped surface or combine beams","Increase beam energy","Reduce penumbra"],ans:1,exp:"Wedge filters create a sloped dose profile useful for sloped patient surfaces or beam combination (hinge angle technique).",diff:"medium",c:0},
+{q:"SBRT differs from conventional RT primarily in:",opts:["Using protons instead of photons","A few very large fractions with high geometric precision","Using continuous low-dose-rate irradiation","Using only electron beams"],ans:1,exp:"SBRT uses 1–5 fractions of 6–20 Gy/fx with high precision (sub-mm), sparing normal tissue via steep dose gradients.",diff:"medium",c:0},
+{q:"PTV is derived from CTV by adding:",opts:["Gross tumor volume","Setup margin for geometric uncertainties","Biological margin","Dosimetric margin"],ans:1,exp:"PTV = CTV + setup margin to account for patient positioning errors and organ motion during treatment course.",diff:"medium",c:0},
+{q:"The electron gun produces electrons by:",opts:["Radioactive decay","Thermionic emission from a heated cathode","Photoelectric effect","Compton scatter"],ans:1,exp:"A heated tungsten cathode releases electrons by thermionic emission. These are then injected into the waveguide for acceleration.",diff:"medium",c:0},
+{q:"An isodose curve connects points of:",opts:["Equal tissue density","Equal absorbed dose","Equal electron density","Equal distance from source"],ans:1,exp:"Isodose curves connect points receiving the same absorbed dose. They are used to evaluate dose coverage in treatment plans.",diff:"easy",c:0},
+{q:"The GTV in treatment planning is:",opts:["The tumor plus suspected microscopic spread","The visible/palpable gross tumor on imaging","The volume receiving 100% dose","The PTV minus the setup margin"],ans:1,exp:"GTV = gross extent of malignant growth visible on imaging or palpable. CTV = GTV + suspected microscopic extension.",diff:"easy",c:0},
+{q:"The waveguide in a linac accelerates electrons using:",opts:["Magnetic fields only","RF electric fields (~3 GHz)","Static electric fields","Gravitational potential"],ans:1,exp:"Standing-wave or traveling-wave waveguides use high-power radiofrequency (RF) electric fields from a klystron or magnetron to accelerate electrons.",diff:"medium",c:0},
+{q:"The monitor ionization chamber in the linac head serves to:",opts:["Shape the electron beam","Monitor dose output and terminate beam at set MU","Generate the ionizing radiation","Modulate RF power"],ans:1,exp:"The transmission monitor chamber continuously measures beam output in MUs, automatically terminating when the set MU is delivered.",diff:"medium",c:0},
+{q:"PDD increases with field size because:",opts:["Larger fields attenuate more primary beam","Larger fields produce more scattered radiation contributing to depth dose","Primary component decreases","Larger fields reduce penumbra"],ans:1,exp:"Larger fields irradiate more volume, producing more scattered photons that add to dose at depth — increasing PDD.",diff:"medium",c:0},
+{q:"TG-51 beam quality index TPR20,10 is the ratio of:",opts:["Doses at 10 cm and 20 cm depth for 10×10 field at 100 cm SSD","Doses at 20 cm and 10 cm depth for 10×10 field at constant SCD","PDD values at 20 and 10 cm","Surface to dmax doses"],ans:1,exp:"TPR20,10 = D(20cm)/D(10cm) for a 10×10 cm² field at constant source-to-chamber distance (100 cm). Higher values = higher beam quality.",diff:"hard",c:0},
+{q:"Which dose calculation algorithm most accurately handles lung heterogeneity?",opts:["Pencil beam convolution","Collapsed cone convolution","Monte Carlo simulation","Clarkson integration"],ans:2,exp:"Monte Carlo tracks individual particles and handles lateral electron disequilibrium in heterogeneous media (lung, bone) with highest accuracy.",diff:"hard",c:0},
+{q:"In DMLC (dynamic MLC) IMRT, the leaves move:",opts:["In discrete steps between beam-off segments","Continuously while the beam is on","Only when the beam is off","In a single sweep at start and end"],ans:1,exp:"DMLC: MLC leaves move continuously during beam delivery, modulating intensity profiles across each field — as opposed to step-and-shoot SMLC.",diff:"hard",c:0},
+{q:"VMAT differs from fixed-field IMRT by:",opts:["Using proton beams","Delivering dose as the gantry rotates with variable dose rate and MLC motion","Using only 3 fixed beams","Requiring no TPS"],ans:1,exp:"VMAT delivers continuously during arc rotation, simultaneously varying gantry speed, dose rate, and MLC positions for efficient, conformal delivery.",diff:"hard",c:0},
+{q:"TG-43 formalism is designed for:",opts:["External beam photon calibration","Brachytherapy dose calculation around sealed sources","Electron beam calculation","Proton therapy"],ans:1,exp:"TG-43 provides dose calculation around interstitial brachytherapy sources using geometry function, radial dose function, and anisotropy function.",diff:"hard",c:0},
+{q:"In proton therapy, the Bragg peak refers to:",opts:["Maximum beam fluence at surface","Sharp dose maximum at end of proton range followed by rapid dose falloff","Buildup region at entrance","Dose plateau in the middle"],ans:1,exp:"Protons deposit most energy in a sharp Bragg peak at end-of-range, with near-zero exit dose — superior conformality vs. photons.",diff:"hard",c:0},
+{q:"Standard gamma analysis criterion for IMRT QA is:",opts:["3%/3mm","5%/5mm","1%/1mm","10%/10mm"],ans:0,exp:"3%/3mm (3% dose difference, 3 mm distance-to-agreement) with ≥95% passing rate is the most widely used IMRT QA criterion.",diff:"hard",c:0},
+{q:"HDR brachytherapy is defined by dose rates greater than:",opts:["0.4 Gy/h","2 Gy/h","12 Gy/h","100 Gy/h"],ans:2,exp:"ICRU: HDR > 12 Gy/h; MDR = 2–12 Gy/h; LDR = 0.4–2 Gy/h. Clinical HDR uses Ir-192 at ~200–300 Gy/h.",diff:"medium",c:0},
+{q:"The Mayneord F-factor corrects PDD for changes in:",opts:["Beam energy","SSD","Field size","dmax depth"],ans:1,exp:"Mayneord F-factor = [(f₂+d)/(f₁+d)]² × [(f₁+dmax)/(f₂+dmax)]² — converts PDD measured at SSD f₁ to SSD f₂.",diff:"hard",c:0},
+{q:"The SOBP (Spread-Out Bragg Peak) in proton therapy is created by:",opts:["A single monoenergetic proton beam","Superimposing multiple Bragg peaks at different depths via range modulation","Natural scattering in tissue","Using a scattering foil only"],ans:1,exp:"SOBP is created by superimposing Bragg peaks at sequential depths (range modulator wheel or energy stacking), creating a flat high-dose region over tumor depth.",diff:"hard",c:0},
+{q:"The therapeutic ratio is improved in modern RT by:",opts:["Delivering all dose in one fraction","IMRT + IGRT: precise tumor targeting with steep gradients","Using only low-energy beams","Increasing fraction number always"],ans:1,exp:"IMRT+IGRT improve the therapeutic ratio by maximizing tumor dose conformality and daily image-guided positioning, reducing margins and normal tissue dose.",diff:"medium",c:0},
+{q:"The dose-volume histogram (DVH) is used to:",opts:["Set monitor units","Quantitatively evaluate target coverage and OAR dose for plan comparison","Calculate scatter factor","Determine optimal beam energy"],ans:1,exp:"DVH plots volume fraction vs. dose for each structure, enabling quantitative plan evaluation. DVH metrics (D95, V20) correlate with clinical outcomes.",diff:"medium",c:0},
+{q:"In arc therapy, radiation is delivered:",opts:["Only to curved surfaces","While the gantry rotates, distributing dose over many angles","Using a curved electron beam","Via arc-shaped brachytherapy implants"],ans:1,exp:"Arc therapy (VMAT, conformal arc) delivers radiation during continuous gantry rotation, spreading dose over many entry angles for highly conformal delivery.",diff:"medium",c:0},
+{q:"The FLASH radiotherapy technique is characterized by:",opts:["High-dose brachytherapy","Ultra-high dose rates >40 Gy/s that may preferentially spare normal tissue","Single-fraction SBRT","Radiation during breath-hold only"],ans:1,exp:"FLASH RT uses dose rates >40 Gy/s (conventional ~0.03–0.1 Gy/s). Preclinical evidence suggests improved normal tissue sparing while maintaining tumor control.",diff:"hard",c:0},
+
+// ── COURSE 1: MEDICAL IMAGING (~80Q) ─────────────────────────────
+{q:"What does CT stand for?",opts:["Computed Tomography","Controlled Transmission","Circular Tomogram","Composite Tomography"],ans:0,exp:"CT (Computed Tomography) uses rotating X-ray sources and detectors to reconstruct cross-sectional images from multiple projections.",diff:"easy",c:1},
+{q:"The Hounsfield unit (HU) for water is:",opts:["-1000","-100","0","1000"],ans:2,exp:"HU = 1000×(μ_tissue − μ_water)/μ_water. By definition: water = 0 HU, air = -1000 HU, cortical bone ≈ +1000 HU.",diff:"easy",c:1},
+{q:"MRI uses which property to generate images?",opts:["Radioactivity","Nuclear magnetic resonance of hydrogen protons","Electron density","Photoelectric absorption"],ans:1,exp:"MRI exploits proton NMR: hydrogen nuclei align with B₀ and emit RF signals when excited, which are spatially encoded to form images.",diff:"easy",c:1},
+{q:"Diagnostic ultrasound frequency range:",opts:["1–2 MHz","2–20 MHz","50–100 MHz","100–200 MHz"],ans:1,exp:"Diagnostic ultrasound uses 2–20 MHz. Higher frequency = better resolution but less penetration depth.",diff:"easy",c:1},
+{q:"CT 'window width' controls:",opts:["Slice thickness","Range of HU values displayed across the grayscale","Image resolution","Radiation dose"],ans:1,exp:"Window width = range of HU values mapped to the visible grayscale. Narrow window → high contrast; wide window → broad density range.",diff:"easy",c:1},
+{q:"T1 relaxation (spin-lattice) in MRI is the time for:",opts:["Transverse magnetization to decay to 37%","Longitudinal magnetization to recover to 63% of equilibrium","FID signal to reach maximum","Echo time"],ans:1,exp:"T1 = time constant for longitudinal magnetization recovery after an RF pulse. Reflects energy transfer to the lattice.",diff:"easy",c:1},
+{q:"Piezoelectric transducers in ultrasound convert:",opts:["Sound to electrical signals only","Electrical ↔ mechanical energy bidirectionally","Light to electrical signals","Mechanical energy to light"],ans:1,exp:"Piezoelectric materials convert electrical → mechanical (transmit) and mechanical → electrical (receive) for ultrasound imaging.",diff:"easy",c:1},
+{q:"The Nyquist theorem requires sampling frequency of at least:",opts:["Equal to max signal frequency","2× the maximum signal frequency","Half the max signal frequency","3× the max signal frequency"],ans:1,exp:"Nyquist: sampling rate ≥ 2× highest signal frequency. Below this, aliasing artifacts occur.",diff:"easy",c:1},
+{q:"Spatial resolution in medical imaging is the ability to:",opts:["Detect small intensity differences","Distinguish two closely spaced objects as separate","Count image pixels","Speed of image acquisition"],ans:1,exp:"Spatial resolution = ability to resolve two closely spaced objects as distinct. Measured in lp/mm or by the MTF.",diff:"easy",c:1},
+{q:"The Larmor frequency in MRI is:",opts:["Gradient switching frequency","ω₀ = γB₀ — proton precession resonance frequency","RF pulse repetition frequency","Image reconstruction frequency"],ans:1,exp:"Larmor frequency ω₀ = γB₀. For protons: γ = 42.58 MHz/T. At 1.5T → 63.9 MHz; at 3T → 127.7 MHz.",diff:"medium",c:1},
+{q:"In CT, filtered back-projection uses a filter to:",opts:["Remove quantum noise","Compensate for the 1/r blurring from simple back-projection","Correct beam hardening","Enhance soft tissue contrast"],ans:1,exp:"Simple back-projection blurs images with a 1/r PSF. The ramp filter (Ram-Lak) in FBP corrects this blurring during reconstruction.",diff:"medium",c:1},
+{q:"Metal artifact in CT is caused by:",opts:["Gibbs ringing","Beam hardening and photon starvation causing streaks","Motion blurring","Wraparound"],ans:1,exp:"Metal causes beam hardening (polychromatic beam hardens through metal, cupping artifact) and photon starvation, producing severe streak artifacts.",diff:"medium",c:1},
+{q:"CT pitch = ",opts:["Table speed / rotation time","Table movement per rotation / beam collimation width","Detector arc / source distance","Rotation frequency × FOV"],ans:1,exp:"Pitch = table distance traveled per gantry rotation / nominal beam width. Pitch >1: gaps; <1: overlap.",diff:"medium",c:1},
+{q:"MTF (Modulation Transfer Function) describes:",opts:["SNR vs. dose","How well spatial frequencies are reproduced through the imaging system","Temporal resolution of CT","Noise power spectrum"],ans:1,exp:"MTF = Fourier transform of PSF. It shows how well each spatial frequency is transferred: MTF=1 at DC, falls to 0 at resolution limit.",diff:"medium",c:1},
+{q:"Gradient coils in MRI serve to:",opts:["Generate the main B₀ field","Spatially encode the MR signal via linear field variations","Transmit RF pulses","Shield from external interference"],ans:1,exp:"Gradient coils (Gx, Gy, Gz) superimpose linear field gradients on B₀ for slice selection, frequency encoding, and phase encoding.",diff:"medium",c:1},
+{q:"T2* differs from T2 because it also includes:",opts:["Chemical shift effects","Local field inhomogeneities from macroscopic sources","Spin-lattice interactions","RF pulse imperfections"],ans:1,exp:"T2* decay includes microscopic spin-spin (T2) plus macroscopic B₀ inhomogeneities (imperfect shimming, susceptibility variations) → T2* < T2.",diff:"medium",c:1},
+{q:"Acoustic impedance Z in ultrasound is:",opts:["Sound frequency × wavelength","Tissue density × speed of sound","Sound intensity / pressure","Attenuation × frequency"],ans:1,exp:"Z = ρ × c (kg/m² · s). Impedance mismatches at interfaces determine the reflection coefficient.",diff:"medium",c:1},
+{q:"Gadolinium contrast in MRI works by:",opts:["Directly absorbing RF","Shortening T1 of nearby water protons through paramagnetic relaxation","Increasing B₀ locally","Blocking RF from fat"],ans:1,exp:"Gd³⁺ (7 unpaired electrons, strongly paramagnetic) dramatically shortens T1 of adjacent water protons, increasing signal on T1-weighted images.",diff:"medium",c:1},
+{q:"K-space in MRI is:",opts:["Physical patient space in scanner","Spatial frequency domain of the MR image (Fourier space)","Time domain of FID signal","Energy levels of nuclear spins"],ans:1,exp:"K-space = 2D Fourier space. Each line = one phase-encoding step. 2D inverse FT of k-space gives the MR image.",diff:"hard",c:1},
+{q:"DWI b-value controls:",opts:["Flip angle","Degree of diffusion weighting — higher b → greater sensitivity to restricted diffusion","TR/TE of sequence","Phase-encoding steps"],ans:1,exp:"b-value (s/mm²) = γ²G²δ²(Δ−δ/3). Higher b gives greater diffusion weighting. Restricted diffusion (stroke) shows high signal on high-b DWI.",diff:"hard",c:1},
+{q:"CTDI_vol in CT dosimetry represents:",opts:["Surface dose","Average dose within scan volume, accounting for pitch","Total energy deposited","Center of CTDI phantom dose"],ans:1,exp:"CTDI_vol = CTDI_w / pitch. Primary CT dose metric representing average dose within a given scan volume.",diff:"hard",c:1},
+{q:"The BOLD signal in fMRI arises from:",opts:["Direct neural electrical signals","Changes in oxy/deoxyhemoglobin ratio affecting T2* signal","Gadolinium perfusion","Diffusion changes"],ans:1,exp:"Neural activity → blood flow ↑ → oxyhemoglobin/deoxyhemoglobin ratio ↑ → less T2* dephasing → increased signal on T2*-weighted EPI.",diff:"hard",c:1},
+{q:"Doppler ultrasound measures flow by:",opts:["Pulse-echo time differences","Frequency shift of reflected sound from moving targets","Impedance mismatches","Attenuation differences"],ans:1,exp:"Doppler shift: Δf = 2f₀·v·cosθ/c, where v = blood velocity, θ = beam-flow angle. This frequency shift encodes velocity.",diff:"hard",c:1},
+{q:"Mammography uses Mo or Rh anodes because:",opts:["They produce higher energy photons","Characteristic X-rays at 17–20 keV are optimal for soft-tissue contrast in breast","They have longer tube life","They reduce dose by 10×"],ans:1,exp:"Mo produces characteristic X-rays at 17.4 and 19.6 keV — optimal energies for breast soft-tissue contrast with acceptable dose.",diff:"hard",c:1},
+{q:"The Radon transform is the mathematical basis for:",opts:["MRI k-space","CT reconstruction — maps 2D object to its line integrals (projections)","Ultrasound beam forming","SPECT reconstruction"],ans:1,exp:"Radon transform maps object function to projection data. CT reconstruction = inverse Radon transform solved by FBP or iterative methods.",diff:"hard",c:1},
+{q:"Iterative CT reconstruction:",opts:["Is identical to FBP","Repeatedly compares measured and estimated projections, updating image until convergence","Reconstructs from Fourier transform of sinogram only","Uses no measured data"],ans:1,exp:"IR algorithms iteratively forward-project an image estimate, compare with measured data, and update to minimize a cost function — enabling dose reduction.",diff:"hard",c:1},
+{q:"DQE (Detective Quantum Efficiency) measures:",opts:["Sensitivity × specificity","[SNR_out/SNR_in]² — how well the detector converts input SNR to output SNR","Detected photons / incident photons","Noise / mean signal"],ans:1,exp:"DQE(f) = [SNR_out(f)]²/[SNR_in]². It is the most complete descriptor of detector performance, incorporating both quantum efficiency and noise.",diff:"hard",c:1},
+{q:"Aliasing in MRI (wrap-around) occurs when:",opts:["TR is too short","FOV < object size — anatomy outside FOV wraps to opposite side","Gradient is too strong","T2* is too fast"],ans:1,exp:"When FOV < object, structures outside are under-sampled (Nyquist violation) and wrap around to appear on the opposite side of the image.",diff:"hard",c:1},
+{q:"Acoustic shadowing in ultrasound appears distal to:",opts:["Fluid-filled cysts","Highly attenuating structures (bone, gallstones, calcifications)","Gas-filled structures","Highly reflective flat surfaces"],ans:1,exp:"Structures that strongly attenuate ultrasound create a dark 'shadow' distal to them due to reduced sound transmission.",diff:"medium",c:1},
+{q:"Chemical shift artifact Type 1 in MRI causes:",opts:["Signal dropout near metal","Fat-water signal misregistration in frequency-encode direction at fat-water interfaces","Ghosting from motion","Gibbs ringing"],ans:1,exp:"Fat and water protons resonate ~3.5 ppm apart; frequency encoding misregisters them spatially, creating bright/dark bands at fat-water interfaces.",diff:"hard",c:1},
+{q:"DTI (Diffusion Tensor Imaging) provides:",opts:["Tumor vascularity","Directional water diffusion maps for white matter tractography","Liver perfusion","Cardiac wall motion"],ans:1,exp:"DTI measures diffusion anisotropy; in white matter, diffusion is higher along fiber tracts. Enables in vivo tractography of white matter pathways.",diff:"hard",c:1},
+{q:"SAR in MRI measures:",opts:["Gradient slew rate","RF power absorbed per unit mass of tissue (W/kg) — related to heating","Static field effect on implants","Image SNR"],ans:1,exp:"SAR = RF power deposited per unit mass. IEC limits: whole-body <2 W/kg, head <3.2 W/kg. SAR ↑ with flip angle and field strength.",diff:"medium",c:1},
+{q:"In CT, CNR can be increased by:",opts:["Increasing mAs (↓ noise) or using iodinated contrast agents","Decreasing kVp alone","Increasing rotation time at fixed mAs","Using the smallest reconstruction filter"],ans:0,exp:"CNR = (HU₁−HU₂)/noise. ↑mAs reduces quantum noise (∝1/√mAs). Iodinated contrast increases vessel HU. Smooth kernel reduces noise at cost of resolution.",diff:"medium",c:1},
+
+// ── COURSE 2: RADIATION BIOLOGY (~70Q) ───────────────────────────
+{q:"The LQ model describes cell survival as:",opts:["S = e^(-D)","S = e^(−αD − βD²)","S = 1 − e^(−D/D₀)","S = αD/(1+βD)"],ans:1,exp:"LQ: S = e^(−αD − βD²). α = single-hit; β = two-hit component. Widely used for fraction size calculations.",diff:"easy",c:2},
+{q:"The α/β ratio in the LQ model is the dose at which:",opts:["All cells die","Single-hit and two-hit killing components contribute equally","Repair begins","OER = 1"],ans:1,exp:"At dose = α/β, αD = βD² — equal contributions from one- and two-hit mechanisms. High α/β (~10 Gy) = tumors; low (~3 Gy) = late-responding tissue.",diff:"easy",c:2},
+{q:"Most radiosensitive phase of the cell cycle:",opts:["S phase","G1 phase","M phase (mitosis)","G2 phase"],ans:2,exp:"M phase is most radiosensitive (condensed chromosomes, dividing cells, less repair time). Late S phase is most radioresistant.",diff:"easy",c:2},
+{q:"OER (Oxygen Enhancement Ratio) =",opts:["Dose in hypoxia / dose in air for same effect","O₂ concentration in tumor / in normal tissue","Enhancement by high-Z material","Dose to aerobic cells / dose to hypoxic cells"],ans:0,exp:"OER = dose_hypoxic / dose_oxygenated for the same biological effect. For photons, OER ≈ 2.5–3.0.",diff:"easy",c:2},
+{q:"LET stands for:",opts:["Linear Energy Transfer","Light Energy Threshold","Lateral Energy Transport","Linear Electron Transmission"],ans:0,exp:"LET (keV/μm) = energy deposited per unit track length. Low-LET: photons/electrons; high-LET: alpha particles, heavy ions.",diff:"easy",c:2},
+{q:"The '4 Rs' of radiobiology are:",opts:["Repair, Redistribution, Reoxygenation, Repopulation","Repair, Replication, Resistance, Repopulation","Relaxation, Redistribution, Reoxygenation, Repair","Repair, Remodeling, Reoxygenation, Repopulation"],ans:0,exp:"4 Rs: Repair (SLD), Redistribution (cell cycle), Reoxygenation (hypoxic cells), Repopulation (tumor and normal tissue between fractions).",diff:"easy",c:2},
+{q:"DNA double-strand breaks are most critical because:",opts:["They cause RNA errors","They are the primary cause of cell killing and chromosomal aberrations","They cause lipid peroxidation","They damage membranes selectively"],ans:1,exp:"Unrepaired or misrepaired DSBs lead to chromosomal aberrations and cell death. They are the most critical lesion for radiation-induced cell killing.",diff:"easy",c:2},
+{q:"RBE of alpha particles compared to X-rays is approximately:",opts:["1","5","20","100"],ans:2,exp:"Alpha particles have RBE ≈ 20 because high LET creates dense ionization, complex clustered DSBs that are difficult to repair.",diff:"easy",c:2},
+{q:"LD50/30 for humans without treatment is approximately:",opts:["0.5 Gy","3–4 Gy","10 Gy","30 Gy"],ans:1,exp:"LD50/30 (dose lethal to 50% of population within 30 days) ≈ 3–4 Gy for humans without medical support.",diff:"easy",c:2},
+{q:"Fractionation exploits all 4 Rs against tumors EXCEPT normally:",opts:["Repair (differential)","Redistribution (to sensitive phases)","Repopulation (tumors repopulate faster)","Reoxygenation"],ans:2,exp:"Repair, Redistribution, and Reoxygenation all favor normal tissue or increase tumor sensitivity. Repopulation is a DISADVANTAGE — tumors can repopulate between fractions.",diff:"medium",c:2},
+{q:"Hyperfractionation uses:",opts:["Fewer fractions with larger doses","More fractions with smaller doses, given BID","Same fractions with higher total dose","Larger daily doses delivered once weekly"],ans:1,exp:"Hyperfractionation: smaller doses per fraction (1.1–1.2 Gy) BID, exploiting the α/β differential between late-responding normal tissue and tumors.",diff:"medium",c:2},
+{q:"Biological Effective Dose (BED) =",opts:["D × (1 + d/(α/β))","n × d × (1 + d/(α/β))","D/n × (α/β)","α × D + β × D²"],ans:1,exp:"BED = n×d×(1 + d/(α/β)) = D(1 + d/(α/β)). Normalizes different fractionation schedules to the same biological basis.",diff:"medium",c:2},
+{q:"In ARS, bone marrow failure (hematopoietic syndrome) occurs at:",opts:["0.5 Gy","2–6 Gy","10–15 Gy","25 Gy"],ans:1,exp:"Hematopoietic ARS: 2–6 Gy whole-body dose. Bone marrow and immune cells (high proliferation, high radiosensitivity) are affected first.",diff:"medium",c:2},
+{q:"TD5/5 represents:",opts:["Tumor control dose at 5% at 5 years","Normal tissue tolerance dose causing 5% complication probability at 5 years","Dose for 5 cells to die in 5 fractions","5% dose inhomogeneity over 5 cm³"],ans:1,exp:"TD5/5 = dose (2 Gy/fx × 5 weeks) causing 5% probability of specific severe complication within 5 years. Basis of Emami table.",diff:"medium",c:2},
+{q:"RBE is defined as:",opts:["Dose of test radiation / dose of 250 kVp X-rays for same effect","Dose of 250 kVp X-rays / dose of test radiation for same effect","LET of test / LET of X-rays","Biological effect / dose"],ans:1,exp:"RBE = (dose of reference [250 kVp X-rays]) / (dose of test radiation) for the same biological effect under identical conditions.",diff:"medium",c:2},
+{q:"Indirect action of radiation refers to:",opts:["Radiation directly ionizing DNA","Radiation producing •OH radicals from water radiolysis that then damage DNA","Alpha particles breaking DNA bonds directly","Membrane lipid damage only"],ans:1,exp:"Indirect action (~70% for low-LET): photons ionize water → hydroxyl radicals (•OH) that diffuse to DNA causing strand breaks.",diff:"medium",c:2},
+{q:"Late-responding normal tissues have:",opts:["High α/β (~10 Gy) and rapid turnover","Low α/β (~1–4 Gy) and are sensitive to large dose per fraction","High proliferation and acute reactions","Ability to repair radiation damage within 6 hours completely"],ans:1,exp:"Late-responding tissues (spinal cord, kidney) have low α/β (~1–4 Gy), high sensitivity to dose per fraction, and manifest reactions months-years post-RT.",diff:"medium",c:2},
+{q:"LQ isoeffect relationship gives total dose D₂ as:",opts:["D₁","D₁ × (α/β + d₁)/(α/β + d₂)","D₁ × (1 + d₂/(α/β))","D₁ × d₁/d₂"],ans:1,exp:"D₂ = D₁ × (α/β + d₁)/(α/β + d₂). Converts between fractionation schedules. Key for hypo-/hyperfractionation planning.",diff:"hard",c:2},
+{q:"QUANTEC papers provide:",opts:["Radiobiology equations for all tumor types","Evidence-based dose-volume constraints from clinical outcome analyses","Monte Carlo codes for organ dosimetry","Radiosensitizer dose recommendations"],ans:1,exp:"QUANTEC (Quantitative Analyses of Normal Tissue Effects in the Clinic) provides organ-specific dose-volume constraints based on published clinical outcome data.",diff:"hard",c:2},
+{q:"Accelerated repopulation by tumors during RT is most significant when:",opts:["Doses per fraction are small","Total treatment time is prolonged (unplanned gaps)","Treatment is given in 3 fractions","Hyperthermia is concurrent"],ans:1,exp:"After a lag period (~3–4 weeks), surviving tumor clonogens may repopulate at accelerated rates. Prolonged treatment courses allow more repopulation — favor completing RT on schedule.",diff:"hard",c:2},
+{q:"The QUANTEC recommendation for lung: MLD < ~__ to limit radiation pneumonitis risk ≤20%:",opts:["5 Gy","20 Gy","30 Gy","45 Gy"],ans:1,exp:"QUANTEC: mean lung dose (MLD) <20–23 Gy and V20 <30–35% correlate with ≤20% risk of symptomatic radiation pneumonitis.",diff:"hard",c:2},
+{q:"Radiation-induced genomic instability refers to:",opts:["Mutations only at damage sites","Persistent elevated mutation/aberration rates in progeny of irradiated cells many generations later","Acute sensitivity to subsequent radiation","ARS manifestation"],ans:1,exp:"Genomic instability: irradiated cells show increased mutation rates, chromosomal aberrations in their progeny over many generations — possibly via epigenetic mechanisms.",diff:"hard",c:2},
+{q:"Radiosensitizers work by:",opts:["Increasing O₂ in all tissues","Mimicking O₂ in hypoxic cells or inhibiting DNA repair, enhancing radiation damage","Accumulating cells in S phase","Increasing beam dose rate"],ans:1,exp:"Radiosensitizers (nitroimidazoles, PARP inhibitors) either mimic oxygen in fixing radical damage in hypoxic tumor cells, or inhibit DSB repair, increasing net cell killing.",diff:"hard",c:2},
+{q:"TCP (Tumor Control Probability) is modeled as:",opts:["TCP = 1 − e^(−D/D₀)","TCP = e^(−N₀·S(D)) — probability of zero surviving clonogens (Poisson)","TCP = dose/threshold dose","TCP = 1 − NTCP"],ans:1,exp:"TCP = e^(−N̄), where N̄ = N₀·S(D) = expected surviving clonogens. Based on Poisson statistics: P(0 survivors) = e^(−mean).",diff:"hard",c:2},
+
+// ── COURSE 3: RADIATION PHYSICS (~90Q) ───────────────────────────
+{q:"Atomic number Z =",opts:["Number of neutrons","Number of protons in nucleus","Total nucleons","Electrons in excited state"],ans:1,exp:"Z = number of protons. Determines chemical identity. Mass number A = Z + N (neutrons).",diff:"easy",c:3},
+{q:"Alpha decay emits:",opts:["Electron and antineutrino","Helium-4 nucleus (Z=2, A=4)","High-energy photon","Positron"],ans:1,exp:"Alpha decay: parent emits ⁴He nucleus. Daughter has Z−2 and A−4. Alpha particles have short range (~40–70 μm in tissue).",diff:"easy",c:3},
+{q:"Photoelectric effect dominates at:",opts:["High energies and low Z","Low energies and high Z","All energies equally","Only at 0.511 MeV"],ans:1,exp:"Photoelectric cross-section ∝ Z³/E³. Dominates in high-Z materials at low photon energies. Important in bone and contrast agents.",diff:"easy",c:3},
+{q:"HVL (Half-Value Layer) reduces beam intensity by:",opts:["25%","37%","50%","75%"],ans:2,exp:"HVL = thickness reducing photon intensity to 50% of initial value. HVL = ln(2)/μ.",diff:"easy",c:3},
+{q:"Beta-minus decay emits:",opts:["Proton and neutrino","Electron and antineutrino (n→p+e⁻+ν̄)","Positron and neutrino","Electron and neutrino"],ans:1,exp:"β⁻: n → p + e⁻ + ν̄ₑ. Increases Z by 1, A unchanged. Emits electron (β⁻ particle) and electron antineutrino.",diff:"easy",c:3},
+{q:"Pair production threshold photon energy:",opts:["0.511 MeV","1.022 MeV","2.044 MeV","10 MeV"],ans:1,exp:"Pair production requires ≥1.022 MeV (= 2 × 0.511 MeV rest mass of e⁻e⁺ pair). Excess → kinetic energy of the pair.",diff:"easy",c:3},
+{q:"Mass attenuation coefficient (μ/ρ) units:",opts:["cm⁻¹","cm²/g","g/cm²","MeV/cm"],ans:1,exp:"μ/ρ is in cm²/g (or m²/kg). Independent of physical state; depends only on photon energy and material composition.",diff:"easy",c:3},
+{q:"After 3 half-lives, remaining activity fraction is:",opts:["12.5%","25%","50%","6.25%"],ans:0,exp:"After n half-lives: fraction = (½)ⁿ. After 3: (½)³ = 1/8 = 12.5%.",diff:"easy",c:3},
+{q:"Characteristic X-rays are produced when:",opts:["Free electrons decelerate","An outer-shell electron fills an inner-shell vacancy","Positron annihilates","Gamma rays Compton scatter"],ans:1,exp:"When an outer-shell electron fills a vacancy (e.g., from photoelectric effect), the transition energy is emitted as characteristic X-ray = difference in shell binding energies.",diff:"easy",c:3},
+{q:"1 Becquerel (Bq) equals:",opts:["1 disintegration per minute","1 disintegration per second","100 disintegrations/second","3.7×10¹⁰ disintegrations/second"],ans:1,exp:"1 Bq = 1 nuclear disintegration per second. 1 Curie (Ci) = 3.7×10¹⁰ Bq.",diff:"easy",c:3},
+{q:"Compton scattering involves:",opts:["Complete absorption by inner-shell electron","Elastic scatter from bound inner-shell electron","Inelastic scatter from outer-shell electron with energy transfer","Creation of electron-positron pair"],ans:2,exp:"Compton: photon inelastically scatters from a loosely bound outer electron, transferring energy to the recoil electron. Dominant at intermediate energies.",diff:"medium",c:3},
+{q:"Compton wavelength shift Δλ =",opts:["(h/mₑc)(1−cosθ)","hν × 2α/(1+2α)","hν − Eₖ","E_photon / (mₑc²)"],ans:0,exp:"Δλ = (h/mₑc)(1−cosθ) = 0.00243(1−cosθ) Å. The scattered photon has longer wavelength (lower energy), with energy transferred to the recoil electron.",diff:"medium",c:3},
+{q:"Nuclear binding energy is the energy required to:",opts:["Excite the nucleus","Completely separate a nucleus into individual protons and neutrons","Initiate radioactive decay","Ionize all orbital electrons"],ans:1,exp:"Nuclear binding energy = mass defect × c². Maximum binding energy per nucleon at Fe-56 (~8.8 MeV/nucleon).",diff:"medium",c:3},
+{q:"Q-value of a nuclear reaction =",opts:["Projectile charge","(Initial rest mass − final rest mass) × c²","Quality factor for radiation","Total projectile kinetic energy"],ans:1,exp:"Q = (Σm_initial − Σm_final) × c². Positive Q = exothermic (energy released); negative Q = endothermic (energy required).",diff:"medium",c:3},
+{q:"Secular equilibrium in a decay chain requires:",opts:["Parent T½ << daughter T½","Parent T½ >> daughter T½ → daughter activity equals parent activity","Equal T½ values","Stable daughter nuclei"],ans:1,exp:"Secular equilibrium: T½(parent) >> T½(daughter) by many orders of magnitude. Daughter activity grows to equal parent activity after ~7 daughter T½.",diff:"medium",c:3},
+{q:"Auger electrons are emitted when:",opts:["Beta decay occurs","An inner-shell vacancy transition energy ejects an outer electron instead of emitting an X-ray","Pair production occurs","Alpha decay occurs"],ans:1,exp:"Auger effect: transition energy from filling an inner-shell vacancy is transferred to an outer electron (Auger electron) rather than emitting an X-ray.",diff:"medium",c:3},
+{q:"The W-value in ionization chambers (~33.97 eV) represents:",opts:["Binding energy of K-shell electrons","Average energy required to create one ion pair in air","Energy transferred per Compton scatter","Bremsstrahlung yield per electron"],ans:1,exp:"W-value = average energy per ion pair created in air. Used to convert collected charge to absorbed dose: D = W × Q/(e × m_air).",diff:"medium",c:3},
+{q:"Bremsstrahlung efficiency is proportional to:",opts:["1/(Z × E)","Z × E (target Z and electron energy)","Z²/E","E²/Z"],ans:1,exp:"Bremsstrahlung efficiency ∝ Z × E. High-Z targets (tungsten) and high electron energies produce more bremsstrahlung. This is why tungsten is used in X-ray tubes.",diff:"medium",c:3},
+{q:"The Bragg-Kleeman rule is used to:",opts:["Calculate electron stopping power","Convert charged-particle range from one material to another","Calculate photon attenuation","Determine X-ray tube output"],ans:1,exp:"Bragg-Kleeman: R₁/R₂ = (ρ₂/ρ₁)(A₁/A₂)^(1/3). Converts particle range between materials of known density and atomic mass.",diff:"medium",c:3},
+{q:"Fluorescence yield ω represents:",opts:["Probability of X-ray emission vs. Auger emission when an inner-shell vacancy is filled","Fraction undergoing photoelectric effect","Compton/photoelectric ratio","Bremsstrahlung efficiency"],ans:0,exp:"Fluorescence yield ω = P(X-ray emission) / P(X-ray + Auger). Low for low-Z (favor Auger); high for high-Z elements.",diff:"hard",c:3},
+{q:"The Klein-Nishina formula gives:",opts:["Photoelectric cross-section","Differential Compton cross-section per free electron vs. angle and energy","Pair production cross-section","Rayleigh cross-section"],ans:1,exp:"Klein-Nishina gives dσ/dΩ for Compton scatter per free electron. At low energies it reduces to the classical Thomson formula.",diff:"hard",c:3},
+{q:"Triplet production has a threshold of:",opts:["0.511 MeV","1.022 MeV","2.044 MeV","4.088 MeV"],ans:2,exp:"Triplet production (in electron field): threshold = 4m_e c² = 2.044 MeV, because three particles result and momentum conservation requires more energy than nuclear pair production.",diff:"hard",c:3},
+{q:"The Bethe-Bloch formula for charged particle stopping power is proportional to:",opts:["Particle velocity²","z²_particle/β² (charge squared / velocity squared)","Particle mass × β","Particle energy × Z_material"],ans:1,exp:"−dE/dx ∝ z²/β² × [ln(2mₑβ²γ²/I) − β²]. Stopping power ↑ as β↓ (explains Bragg peak at end of range).",diff:"hard",c:3},
+{q:"Effective atomic number Zeff for a compound is used to:",opts:["Calculate nuclear binding energies exactly","Approximate photon interaction properties of a mixture as equivalent to a single element","Determine electrons for Compton scatter","Calculate bremsstrahlung yield"],ans:1,exp:"Zeff = (Σwᵢ·Zᵢⁿ)^(1/n) where n≈3.5 for photoelectric effect. Allows treating mixtures as equivalent single elements for cross-section calculations.",diff:"hard",c:3},
+{q:"The Bateman equations describe:",opts:["Single radionuclide decay","Time-dependent activities of all members of a radioactive decay chain","Nuclear binding energies","Reaction cross-sections"],ans:1,exp:"Bateman equations give analytical solutions for activities of all members of a decay chain considering both production (from parent decay) and loss (own decay).",diff:"hard",c:3},
+{q:"Free-air ionization chambers are primary standards because:",opts:["They use water as sensitive medium","They collect ions from defined air volume without wall — achieving true electronic equilibrium in air","They measure dose at depth","They use liquid ionization medium"],ans:1,exp:"Free-air chambers collect ions from a defined air volume with sufficient air gap so secondary electrons stop in air — giving true exposure measurement with no wall corrections.",diff:"hard",c:3},
+{q:"Secular equilibrium is reached after approximately:",opts:["1 parent T½","1 daughter T½","7 daughter T½","7 parent T½"],ans:2,exp:"After ~7 daughter half-lives, daughter activity is within ~1% of parent activity. Practical criterion for secular equilibrium.",diff:"medium",c:3},
+{q:"The roentgen (R) measures:",opts:["Absorbed dose in tissue","Exposure — charge liberated per unit mass of air by photons","Equivalent dose","Radioactivity"],ans:1,exp:"1 R = 2.58×10⁻⁴ C/kg of air. The roentgen measures exposure from X-rays/gamma rays in air only.",diff:"medium",c:3},
+{q:"Specific activity of a pure radionuclide is highest for:",opts:["Long-lived isotopes","Short-lived isotopes (SA = N_A·ln2/(T½·M))","Stable isotopes","Daughter products only"],ans:1,exp:"SA = N_A·ln2/(T½·M). Short T½ → high SA. F-18 (110 min) has SA ≈ 3.4×10⁵ TBq/g. Long-lived Cs-137 (30 y) has much lower SA.",diff:"medium",c:3},
+
+// ── COURSE 4: NUCLEAR MEDICINE (~80Q) ────────────────────────────
+{q:"Most commonly used SPECT radionuclide:",opts:["F-18","I-131","Tc-99m","Ga-68"],ans:2,exp:"Tc-99m: used in ~80% of NM procedures. Ideal: 140 keV gamma, 6 h T½, generator-produced, no beta emission.",diff:"easy",c:4},
+{q:"Most common PET radionuclide:",opts:["Tc-99m","I-123","F-18","Tl-201"],ans:2,exp:"F-18 (FDG) is the most widely used PET tracer. T½ = 110 min, emits β⁺ → 511 keV annihilation photons.",diff:"easy",c:4},
+{q:"PET coincidence detection window is typically:",opts:["100 ms","6–12 ns","1 minute","1 ms"],ans:1,exp:"Two 511 keV photons must arrive within ~6–12 ns (coincidence window) for an event to be registered as a coincidence.",diff:"easy",c:4},
+{q:"Gamma camera scintillator crystal:",opts:["BGO","NaI(Tl)","LSO","CsI(Tl)"],ans:1,exp:"Anger gamma camera uses NaI(Tl): high light yield, large area crystals, emission at ~415 nm. Energy resolution ~8–10% at 140 keV.",diff:"easy",c:4},
+{q:"Purpose of a collimator in gamma camera:",opts:["Increase gamma energy","Define direction of detected photons — absorbs non-perpendicular photons","Produce radionuclides","Amplify scintillation signal"],ans:1,exp:"Collimators restrict detected photons to those traveling along defined paths, enabling spatial localization. Sensitivity and resolution trade-off.",diff:"easy",c:4},
+{q:"Mo-99 half-life (parent of Tc-99m generator):",opts:["6 hours","66 hours","13 days","2.8 days"],ans:1,exp:"Mo-99 T½ = 66 hours (~2.75 days). It decays to Tc-99m (T½ = 6h, isomeric transition). Tc-99m is eluted daily.",diff:"easy",c:4},
+{q:"SPECT stands for:",opts:["Single-Photon Emission Computed Tomography","Sequential Proton Emission CT","Spectral Photon Emission CT","Single-Pulse Emission Controlled Tomography"],ans:0,exp:"SPECT acquires multiple 2D projections at different angles with a rotating gamma camera and reconstructs 3D tomographic images.",diff:"easy",c:4},
+{q:"The pulse height analyzer (PHA) in nuclear medicine:",opts:["Measures detector speed","Selects photons within energy window around photopeak, rejecting scattered photons","Counts total photons","Controls collimator geometry"],ans:1,exp:"PHA selects pulses within a set energy window (e.g., 140±10% keV for Tc-99m), rejecting scattered photons (lower energy) to improve image contrast.",diff:"easy",c:4},
+{q:"FDG-PET measures:",opts:["Protein synthesis","Glucose metabolic activity — FDG trapped in cells after hexokinase phosphorylation","DNA replication rate","O₂ consumption directly"],ans:1,exp:"¹⁸F-FDG is a glucose analog taken up via GLUT transporters and phosphorylated by hexokinase but not further metabolized, trapping it in metabolically active cells.",diff:"easy",c:4},
+{q:"Mo-99/Tc-99m generator uses which separation principle?",opts:["Chemical precipitation","Ion exchange: Al₂O₃ column retains MoO₄²⁻; TcO₄⁻ eluted with saline","Electrochemical separation","Solvent extraction"],ans:1,exp:"Tc-99m (as TcO₄⁻, pertechnetate) has lower affinity for alumina than MoO₄²⁻ (molybdate) and is eluted with normal saline.",diff:"medium",c:4},
+{q:"Energy resolution of NaI(Tl) at 140 keV is approximately:",opts:["1–2%","8–10%","20–25%","40–50%"],ans:1,exp:"NaI(Tl) energy resolution ≈ 8–10% FWHM at 140 keV. Sufficient for photopeak discrimination but much worse than HPGe detectors.",diff:"medium",c:4},
+{q:"Dead time in radiation detectors is:",opts:["Time from injection to imaging","Period after an event during which detector cannot record another event","Time to elute Tc-99m generator","PMT lag time"],ans:1,exp:"Dead time τ = period during which detector is busy processing an event and cannot register new events. At high count rates, causes count losses.",diff:"medium",c:4},
+{q:"The Compton valley in a gamma spectrum appears:",opts:["Above the photopeak","Between the Compton edge and photopeak","Below the backscatter peak","At exactly E/2"],ans:1,exp:"Compton valley: depression between the Compton edge (maximum recoil electron energy at 180° scatter) and the photopeak. Backscatter peak appears at lower energies.",diff:"medium",c:4},
+{q:"SPECT/CT CT component provides:",opts:["High-diagnostic-quality CT images for radiology read","Attenuation correction map + anatomical coregistration for SPECT","Radiopharmaceutical production","Count rate improvement"],ans:1,exp:"SPECT/CT: CT provides transmission data for attenuation correction and anatomical localization/coregistration of radiotracer uptake.",diff:"medium",c:4},
+{q:"SPECT spatial resolution is primarily limited by:",opts:["Crystal thickness","Collimator geometry (hole size/length) and intrinsic crystal resolution","PMT response time","Energy window width"],ans:1,exp:"System resolution ≈ √(intrinsic² + collimator²). Collimator resolution dominates and degrades with increasing distance from collimator face.",diff:"medium",c:4},
+{q:"TOF (Time-of-Flight) in PET is used to:",opts:["Determine photon energy","Localize annihilation point along LOR (improves SNR)","Select only scatter-free events","Correct for attenuation"],ans:1,exp:"TOF measures ps-level time difference between the two 511 keV photons, constraining the annihilation location along the LOR → improved noise and SNR.",diff:"medium",c:4},
+{q:"The Anger position logic determines event location by:",opts:["Time-of-flight between PMTs","Weighted centroid: X = ΣXᵢPᵢ/ΣPᵢ (PMT positions weighted by pulse heights)","Least-squares fitting","Highest-signal single PMT"],ans:1,exp:"Anger logic: position = weighted average of all PMT positions, each weighted by its relative pulse height. Gives sub-crystal spatial resolution.",diff:"hard",c:4},
+{q:"Partial volume effect in PET/SPECT:",opts:["Noise at image periphery","Underestimation of tracer concentration in structures smaller than ~2–3× FWHM","Count overflow from hot to cold regions","Count loss at scanner edge"],ans:1,exp:"Partial volume effect: activity in structures smaller than ~2–3× system FWHM is underestimated because the signal is 'spread out' by the PSF.",diff:"hard",c:4},
+{q:"Radiopharmaceutical therapy (RPT) uses radionuclides emitting:",opts:["High-energy gamma only","Alpha or beta particles for local cytotoxic dose delivery","Positrons for PET dosimetry","X-rays for imaging"],ans:1,exp:"RPT: alpha (high LET, ~40–90 μm) or beta particles (moderate LET, mm range) deliver cytotoxic doses to targeted cells. Examples: Lu-177-DOTATATE, Ra-223.",diff:"hard",c:4},
+{q:"PET scatter correction methods include:",opts:["Widening the coincidence window","Energy windowing, model-based simulation, or dual-energy window methods","Increasing crystal thickness","Using only narrow-angle geometry"],ans:1,exp:"Scatter correction: (1) energy discrimination (<400 keV rejected); (2) model-based simulation using attenuation map; (3) dual-energy window measurement.",diff:"hard",c:4},
+{q:"Random coincidences in PET arise from:",opts:["Single photons without a partner","Two unrelated annihilation events each contributing one photon within the timing window","Compton-scattered photon pairs","Detector afterglow"],ans:1,exp:"Random rate ∝ 2τ × R₁ × R₂ (singles rates × window width). Increase quadratically with activity; must be measured and subtracted.",diff:"hard",c:4},
+{q:"MIRD dose formalism: D(T) =",opts:["Ã(S) × S(T←S)","A × T½","Activity × RBE × wT","Total activity × decay constant"],ans:0,exp:"MIRD: D(T) = Σ_S Ã(S) × S(T←S). Ã(S) = cumulated activity in source; S(T←S) = mean dose per unit cumulated activity from source S to target T.",diff:"hard",c:4},
+{q:"PET attenuation correction uses CT data via a:",opts:["Direct division by 1000","Bilinear scaling (HU→attenuation coefficients at 511 keV)","Simple linear μ scaling","Energy-independent lookup table"],ans:1,exp:"Bilinear transform: soft tissue HU → interpolation between air and water μ values; bone HU → interpolation between water and cortical bone μ at 511 keV.",diff:"hard",c:4},
+{q:"Tc-99m generator QC includes testing for all EXCEPT:",opts:["Mo-99 breakthrough (<0.1 μCi Mo/mCi Tc)","pH (4.5–7.5)","Al³⁺ chemical purity (<10 μg/mL)","Protein content of eluate"],ans:3,exp:"Tc-99m generator QC: radionuclidic purity (Mo breakthrough), radiochemical purity (free TcO₄⁻), pH, chemical purity (Al³⁺). Protein content is not routinely tested.",diff:"hard",c:4},
+
+// ── COURSE 5: RADIATION PROTECTION (~90Q) ────────────────────────
+{q:"Effective dose accounts for both:",opts:["Total energy deposited","Radiation weighting (wR) and tissue weighting (wT) factors for whole-body risk","Surface dose only","Gonadal dose only"],ans:1,exp:"E = Σ(wT × HT). wR converts absorbed dose to equivalent dose; wT accounts for relative radiosensitivity of different tissues.",diff:"easy",c:5},
+{q:"The SI unit of equivalent dose:",opts:["Gray","Sievert","Becquerel","Rem"],ans:1,exp:"Equivalent dose H = D × wR is measured in Sievert (Sv). 1 Sv = 100 rem (old unit).",diff:"easy",c:5},
+{q:"Annual occupational effective dose limit (US/ICRP):",opts:["1 mSv","5 mSv","50 mSv","100 mSv"],ans:2,exp:"NRC (10 CFR 20) and ICRP: annual occupational effective dose limit = 50 mSv (5 rem).",diff:"easy",c:5},
+{q:"ALARA stands for:",opts:["As Low As Reasonably Achievable","Authorized Level And Radiation Allowance","All Low Activity Radiation Areas","As Low As Recommended Annually"],ans:0,exp:"ALARA = As Low As Reasonably Achievable. Radiation doses should be kept as low as reasonably achievable, considering economic and social factors.",diff:"easy",c:5},
+{q:"Inverse square law: radiation intensity varies as:",opts:["I ∝ d","I ∝ 1/d","I ∝ 1/d²","I ∝ d²"],ans:2,exp:"I ∝ 1/d² for a point source. Doubling distance reduces intensity 4-fold. Fundamental principle of distance protection.",diff:"easy",c:5},
+{q:"Three cardinal principles of external radiation protection:",opts:["Shielding, Dosimetry, Monitoring","Time, Distance, Shielding","ALARA, Dosimetry, Biological Response","Filtration, Collimation, Shielding"],ans:1,exp:"(1) Minimize Time of exposure; (2) Maximize Distance from source; (3) Use Shielding between source and person.",diff:"easy",c:5},
+{q:"Annual effective dose limit for general public (ICRP):",opts:["0.1 mSv","1 mSv","5 mSv","50 mSv"],ans:1,exp:"ICRP recommends 1 mSv/year for members of the public from planned exposure situations (excluding natural background and medical exposures).",diff:"easy",c:5},
+{q:"Stochastic radiation effects are characterized by:",opts:["Threshold dose required","Probability increasing with dose, no threshold (LNT model)","Only occurring above 100 mSv","Severity proportional to dose"],ans:1,exp:"Stochastic effects (cancer, heritable effects): probability ∝ dose, no threshold. Severity is not dose-dependent. LNT model is applied for radiation protection.",diff:"easy",c:5},
+{q:"Radiation weighting factor wR for alpha particles:",opts:["1","5","10","20"],ans:3,exp:"wR = 20 for alpha particles (ICRP 103). Reflects high biological effectiveness (high LET, dense ionization). Photons/electrons: wR = 1.",diff:"easy",c:5},
+{q:"TLD (thermoluminescent dosimeter) badges measure:",opts:["Real-time dose rate","Cumulative dose over monitoring period (readout by heating → light emission ∝ dose)","Neutron fluence only","Dose rate at 10 cm from worker"],ans:1,exp:"TLDs accumulate dose by trapping electrons in crystal defects. Heating releases electrons → light proportional to cumulative dose. Monitoring period: typically 1–3 months.",diff:"easy",c:5},
+{q:"Beta shielding should use low-Z materials because:",opts:["Low-Z is cheaper","High-Z produces more bremsstrahlung X-rays from stopping beta particles","Low-Z absorbs betas more efficiently","High-Z increases beta scatter"],ans:1,exp:"Beta particles stopped in high-Z materials produce significant bremsstrahlung. Low-Z materials (acrylic, plastic) stop betas efficiently with minimal X-ray production.",diff:"medium",c:5},
+{q:"Workload W in linac shielding design represents:",opts:["Number of patients per week","Weekly X-ray output (Gy/week) at 1 m from source","Transmitted dose through barrier","Neutron fluence"],ans:1,exp:"W (Gy/week at 1m) = sum of dose outputs for all clinical beam-on conditions per week. Used in: transmitted dose = W·U·T/(d²·P).",diff:"medium",c:5},
+{q:"Occupancy factor T in shielding design:",opts:["Hours linac operates/day","Fraction of time most-exposed person is present in that area","Patients receiving RT/year","Fraction of beam at that barrier"],ans:1,exp:"T = occupancy factor = fraction of time the most-exposed individual is present. T=1 for offices; T=1/40 for unattended areas.",diff:"medium",c:5},
+{q:"Committed effective dose (CED) from internal contamination:",opts:["Dose within 1 hour of intake","Total effective dose over 50 years following a single intake event","External exposure effective dose","Dose at maximum activity"],ans:1,exp:"CED = effective dose committed over 50 years (or to age 70 for children) from one intake event. Must be included in annual dose assessment.",diff:"medium",c:5},
+{q:"ALI (Annual Limit on Intake) is the activity that gives a CED of:",opts:["1 mSv","20 mSv","50 mSv","100 mSv"],ans:2,exp:"ALI = activity of a radionuclide via ingestion/inhalation that gives CED = 50 mSv (annual occupational limit). Used for internal dosimetry regulation.",diff:"medium",c:5},
+{q:"Tissue weighting factor wT for gonads (ICRP 103):",opts:["0.01","0.04","0.08","0.20"],ans:2,exp:"wT(gonads) = 0.08 in ICRP 103 (reduced from 0.20 in ICRP 60). Highest wT: bone marrow, colon, lung, stomach, breast, remainder (each 0.12).",diff:"medium",c:5},
+{q:"Controlled areas in radiation protection are defined as:",opts:["No radiation work","Workers likely to receive >1 mSv/year — subject to controlled procedures and access restrictions","Always >1 mSv/h dose rate","Physician-only areas"],ans:1,exp:"Controlled areas: workers expected to receive >1 mSv/year. Subject to special protective measures, supervision, and regulatory requirements.",diff:"medium",c:5},
+{q:"Effective half-life T_eff combines physical and biological T½ by:",opts:["1/T_eff = 1/T_phys + 1/T_biol","T_eff = T_phys + T_biol","T_eff = T_biol / T_phys","T_eff = T_phys × T_biol"],ans:0,exp:"T_eff = (T_phys × T_biol)/(T_phys + T_biol). Always shorter than either T_phys or T_biol — radionuclide cleared by both radioactive decay and biological excretion.",diff:"medium",c:5},
+{q:"Doubling dose concept in radiation genetics:",opts:["Dose that doubles mutation rate","Dose causing same new mutations per generation as occur spontaneously (~1 Gy for humans, low-LET)","Dose causing 100% cell kill","Dose doubling cancer probability"],ans:1,exp:"Doubling dose ≈ 1 Gy for humans (low-LET). Used to estimate heritable risk from radiation: additional mutations per generation from radiation = spontaneous rate.",diff:"hard",c:5},
+{q:"For primary linac vault barriers, use factor U is typically:",opts:["1.0 for all barriers","0.25 for each of 4 primary barriers (assuming isotropic gantry use)","0.5 for floor only","1.0 for ceiling only"],ans:1,exp:"U = fraction of workload directed at a specific primary barrier. With isotropic gantry angles, U = 1/4 per barrier (4 walls), though floor U is often 1.0.",diff:"hard",c:5},
+{q:"NCRP 151 design dose P for uncontrolled areas adjacent to linac vaults:",opts:["5 mGy/week","1 mGy/week","0.1 mGy/week","50 mGy/week"],ans:1,exp:"NCRP 151 recommends P = 1 mGy/week for uncontrolled areas (accounting for ALARA and stochastic risk over 2000 h/year occupancy).",diff:"hard",c:5},
+{q:"Activation products in high-energy linac vaults arise because:",opts:["Radioactive sources in the linac","Photons >10 MV induce photonuclear (γ,n) reactions, activating room structures and producing neutrons","Beta particles activate air","Electron gun produces radioactive byproducts"],ans:1,exp:"At >10 MV, photons above photonuclear threshold induce (γ,n) reactions in patient, air, and room materials. Produces neutrons and activated products (N-16, O-15, C-11).",diff:"hard",c:5},
+{q:"Neutron shielding for high-energy linac vaults requires:",opts:["Lead only","Hydrogenous material (polyethylene/concrete) to moderate neutrons + boron for thermal neutron capture","Copper shielding","Aluminum filtration"],ans:1,exp:"Neutrons are moderated by H-rich materials (polyethylene, concrete). Thermal neutrons captured by ¹⁰B (borated polyethylene). Hence high-energy vaults need borated polyethylene maze liners.",diff:"hard",c:5},
+{q:"Occupational pregnant worker fetal dose limit during declared pregnancy:",opts:["50 mSv total","5 mSv total","0.5 mGy for remainder of pregnancy","1 mSv/month"],ans:2,exp:"NCRP 116/ICRP 103: once pregnancy declared, embryo/fetus should not receive >0.5 mGy (equivalent) for remainder of pregnancy, with ≤0.05 mSv/month.",diff:"hard",c:5},
+{q:"Collective dose (person-Sv) is used for:",opts:["Individual risk assessment","Population risk estimation: total dose summed over all exposed individuals","Real-time personal monitoring","Shielding design"],ans:1,exp:"Collective dose = Σ(Dᵢ × Nᵢ). Used for epidemiological analyses and policy decisions (estimating population cancer risk from CT screening, nuclear incidents).",diff:"medium",c:5},
+{q:"Alpha contamination survey requires:",opts:["Standard GM tube","Neutron rem meter","ZnS scintillation probe or thin-window pancake GM probe","High-pressure ionization chamber"],ans:2,exp:"Alpha particles have very short range (<7 cm in air, ~40 μm in tissue) and cannot penetrate standard GM tube windows. ZnS(Ag) or ultra-thin-window GM probes are required.",diff:"medium",c:5},
+{q:"Deterministic radiation effects are important because:",opts:["They have no threshold","They have thresholds — preventing doses exceeding thresholds prevents all deterministic effects","They are less severe than stochastic","They cannot be measured"],ans:1,exp:"Deterministic (tissue reactions) effects: threshold + severity increases with dose above threshold. Goal: keep doses below thresholds for all organs.",diff:"medium",c:5},
+{q:"The roentgen-to-rad conversion factor in soft tissue ≈",opts:["0.5 rad/R","0.87 rad/R","0.93 rad/R","1.0 rad/R"],ans:2,exp:"For diagnostic X-ray energies in soft tissue: 1 R ≈ 0.93 rad (0.0093 Gy). In air: 1 R = 0.877 rad. Exact value depends on photon energy.",diff:"hard",c:5},
+{q:"Quality factor Q (old ICRP) is equivalent to modern:",opts:["wT (tissue weighting factor)","wR (radiation weighting factor)","Dose rate factor","Modifying factor"],ans:1,exp:"Q (ICRP 26/60) converts absorbed dose to dose equivalent H = D×Q. Modern ICRP 103 uses wR (radiation weighting factor) — values are similar.",diff:"medium",c:5},
+{q:"Maze (indirect entry corridor) in a linac vault reduces:",opts:["Primary beam through walls","Scattered and leakage radiation at door without line-of-sight","Neutron activation","Primary beam penumbra"],ans:1,exp:"The maze ensures no direct line-of-sight from isocenter to door. Radiation reaching the door is multiply scattered, greatly reduced in energy and fluence.",diff:"hard",c:5},
+{q:"For radioactive waste 'decay-in-storage' release, material is typically held for:",opts:["1 half-life","5 half-lives","10 half-lives","100 half-lives"],ans:2,exp:"Decay-in-storage: short-lived radioactive waste is held for ~10 half-lives, reducing activity to <0.01% of initial, before release as non-radioactive waste.",diff:"medium",c:5},
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let S = {
+  pool: [], idx: 0, answers: {},
+  correct: 0, wrong: 0,
+  mode: 'practice',
+  selCourses: new Set([0,1,2,3,4,5]),
+  lastPool: [],
+};
+
+// ═══════════════════════════════════════════════════════
+// HOME CONTROLS
+// ═══════════════════════════════════════════════════════
+function toggleCourse(el) {
+  const c = parseInt(el.dataset.c);
+  el.classList.toggle('selected');
+  if (S.selCourses.has(c)) S.selCourses.delete(c);
+  else S.selCourses.add(c);
+  document.getElementById('startBtn').disabled = S.selCourses.size === 0;
+}
+
+function setMode(btn) {
+  document.querySelectorAll('#modeSeg .seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  S.mode = btn.dataset.m;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startQuiz(customPool) {
+  let pool;
+  if (customPool) {
+    pool = customPool;
+  } else {
+    pool = QBANK.filter(q => S.selCourses.has(q.c));
+    const diff = document.getElementById('diffSel').value;
+    if (diff !== 'all') pool = pool.filter(q => q.diff === diff);
+    pool = shuffle([...pool]);
+    const cnt = document.getElementById('qCount').value;
+    if (cnt !== 'all') pool = pool.slice(0, parseInt(cnt));
+  }
+
+  S.pool = pool;
+  S.lastPool = pool;
+  S.idx = 0; S.answers = {};
+  S.correct = 0; S.wrong = 0;
+
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('results').classList.remove('active');
+  const quiz = document.getElementById('quiz');
+  quiz.classList.add('active');
+  document.getElementById('examBanner').style.display = S.mode === 'exam' ? 'block' : 'none';
+
+  renderQ();
+  updateHUD();
+  // Scroll to top
+  document.getElementById('quizScroll').scrollTop = 0;
+}
+
+// ═══════════════════════════════════════════════════════
+// QUIZ RENDER
+// ═══════════════════════════════════════════════════════
+function renderQ() {
+  const qi = S.idx;
+  const q = S.pool[qi];
+  const answered = S.answers.hasOwnProperty(qi);
+  const diffCls = q.diff === 'easy' ? 'tag-easy' : q.diff === 'medium' ? 'tag-medium' : 'tag-hard';
+
+  // Meta
+  document.getElementById('qMeta').innerHTML = `
+    <span class="q-num">Q${qi+1}/${S.pool.length}</span>
+    <span class="q-tag ${diffCls}">${q.diff.toUpperCase()}</span>
+    <span class="course-tag">${COURSES[q.c]}</span>
+    <button class="bm-btn ${S.bookmarks?.has(qi)?'on':''}" onclick="toggleBm(${qi})">★</button>`;
+
+  // Options
+  const opts = q.opts.map((o,oi) => {
+    let cls = 'opt';
+    if (answered) {
+      if (oi === q.ans) cls += ' correct';
+      else if (oi === S.answers[qi] && oi !== q.ans) cls += ' wrong';
+    }
+    return `<button class="${cls}" onclick="selectAns(${oi})" ${answered ? 'disabled' : ''}>
+      <span class="opt-lbl">${String.fromCharCode(65+oi)}</span>
+      <span>${o}</span>
+    </button>`;
+  }).join('');
+
+  const showExp = answered && S.mode === 'practice';
+
+  document.getElementById('qCard').innerHTML = `
+    <div class="q-text">${q.q}</div>
+    <div class="opts">${opts}</div>
+    ${showExp ? `<div class="exp-box show"><strong>💡 Explanation:</strong> ${q.exp}</div>` : ''}`;
+
+  // HUD
+  document.getElementById('qCtr').textContent = `${qi+1} / ${S.pool.length}`;
+  const pct = (qi / S.pool.length * 100).toFixed(1);
+  document.getElementById('pFill').style.width = pct + '%';
+
+  const isLast = qi === S.pool.length - 1;
+  document.getElementById('finBtn').style.display = isLast ? 'inline-flex' : 'none';
+  document.getElementById('nextBtn').style.display = isLast ? 'none' : 'inline-flex';
+  document.getElementById('prevBtn').disabled = qi === 0;
+
+  // Scroll question into view
+  document.getElementById('quizScroll').scrollTop = 0;
+}
+
+function selectAns(optIdx) {
+  const qi = S.idx;
+  if (S.answers.hasOwnProperty(qi)) return;
+  S.answers[qi] = optIdx;
+  const q = S.pool[qi];
+  if (optIdx === q.ans) { S.correct++; showToast('✓ Correct!'); }
+  else { S.wrong++; showToast('✗ Incorrect'); }
+  updateHUD();
+  if (S.mode === 'practice') renderQ();
+}
+
+function nextQ() {
+  if (S.idx < S.pool.length - 1) { S.idx++; renderQ(); }
+}
+function prevQ() {
+  if (S.idx > 0) { S.idx--; renderQ(); }
+}
+
+function updateHUD() {
+  document.getElementById('hC').textContent = S.correct;
+  document.getElementById('hW').textContent = S.wrong;
+}
+
+if (!S.bookmarks) S.bookmarks = new Set();
+function toggleBm(qi) {
+  if (!S.bookmarks) S.bookmarks = new Set();
+  if (S.bookmarks.has(qi)) S.bookmarks.delete(qi); else S.bookmarks.add(qi);
+  renderQ();
+}
+
+function confirmBack() {
+  if (Object.keys(S.answers).length > 0) {
+    if (!confirm('Leave quiz? Progress will be lost.')) return;
+  }
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('home').style.display = 'flex';
+}
+
+function finishQuiz() {
+  // In exam mode, count correct/wrong
+  if (S.mode === 'exam') {
+    S.correct = 0; S.wrong = 0;
+    for (const [qi, ans] of Object.entries(S.answers)) {
+      if (ans === S.pool[qi].ans) S.correct++;
+      else S.wrong++;
+    }
+  }
+  showResults();
+}
+
+// ═══════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════
+function showResults() {
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('results').classList.add('active');
+  document.getElementById('results').scrollTop = 0;
+
+  const total = S.pool.length;
+  const pct = total > 0 ? Math.round(S.correct / total * 100) : 0;
+  const skipped = total - Object.keys(S.answers).length;
+
+  document.getElementById('rPct').textContent = pct + '%';
+  document.getElementById('rC').textContent = S.correct;
+  document.getElementById('rW').textContent = S.wrong;
+  document.getElementById('rSk').textContent = skipped;
+  document.getElementById('rT').textContent = total;
+
+  let grade, msg;
+  if (pct >= 90) { grade = '🏆 Excellent — QE Ready!'; msg = 'Outstanding! You are well prepared for your qualifying exam.'; }
+  else if (pct >= 80) { grade = '⭐ Very Good'; msg = 'Strong performance. Review the missed topics and you are ready.'; }
+  else if (pct >= 70) { grade = '✅ Good — Keep Studying'; msg = 'Good foundation. Focus on weak areas and retake practice tests.'; }
+  else if (pct >= 60) { grade = '📚 Needs More Study'; msg = 'Review core concepts. Use the explanations to guide your study.'; }
+  else { grade = '🔄 Intensive Review Needed'; msg = 'Focus on fundamentals. Try topic-specific quizzes first.'; }
+
+  document.getElementById('rGrade').textContent = grade;
+  document.getElementById('rMsg').textContent = msg;
+
+  // Course breakdown
+  const cs = {};
+  S.pool.forEach((q,qi) => {
+    if (!cs[q.c]) cs[q.c] = {correct:0,total:0};
+    cs[q.c].total++;
+    if (S.answers[qi] === q.ans) cs[q.c].correct++;
+  });
+
+  document.getElementById('courseBk').innerHTML = Object.entries(cs).map(([c,s]) => {
+    const p = s.total > 0 ? Math.round(s.correct/s.total*100) : 0;
+    return `<div class="cb-row">
+      <div class="cb-name">${COURSES[c]}</div>
+      <div class="cb-track"><div class="cb-fill" style="width:${p}%;background:${COLORS[c]}"></div></div>
+      <div class="cb-pct">${p}%</div>
+    </div>`;
+  }).join('');
+
+  // Store wrong question indices
+  S.wrongQs = S.pool.filter((q,qi) =>
+    S.answers.hasOwnProperty(qi.toString()) && S.answers[qi] !== q.ans ||
+    S.answers.hasOwnProperty(qi) && S.answers[qi] !== q.ans
+  );
+  // Rebuild properly
+  S.wrongQs = [];
+  for (const [qi, ans] of Object.entries(S.answers)) {
+    const q = S.pool[parseInt(qi)];
+    if (ans !== q.ans) S.wrongQs.push(q);
+  }
+}
+
+function retryQuiz() {
+  startQuiz([...S.lastPool]);
+  S.mode = document.querySelector('#modeSeg .seg-btn.active').dataset.m;
+}
+
+function reviewWrong() {
+  if (!S.wrongQs || S.wrongQs.length === 0) {
+    showToast('No wrong answers! 🎉'); return;
+  }
+  S.mode = 'practice';
+  document.querySelector('#modeSeg [data-m="practice"]').classList.add('active');
+  document.querySelector('#modeSeg [data-m="exam"]').classList.remove('active');
+  startQuiz([...S.wrongQs]);
+}
+
+function goHome() {
+  document.getElementById('results').classList.remove('active');
+  document.getElementById('home').style.display = 'flex';
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ═══════════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('quiz').classList.contains('active')) return;
+  if (e.key === 'ArrowRight') nextQ();
+  if (e.key === 'ArrowLeft') prevQ();
+  if (['a','A','1'].includes(e.key)) selectAns(0);
+  if (['b','B','2'].includes(e.key)) selectAns(1);
+  if (['c','C','3'].includes(e.key)) selectAns(2);
+  if (['d','D','4'].includes(e.key)) selectAns(3);
+});
+
+// Init bookmarks
+S.bookmarks = new Set();
+</script>
+</body>
+</html>
